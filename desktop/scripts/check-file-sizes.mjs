@@ -133,8 +133,12 @@ const overrides = new Map([
   // harness-log reader fix: the inline test module moved to storage_tests.rs
   // (`#[path]`-included), ratcheting 1383 -> 826. Both halves are now under the
   // 1000 default; entries kept as ratchets.
-  ["src-tauri/src/managed_agents/storage.rs", 826],
-  ["src-tauri/src/managed_agents/storage_tests.rs", 701],
+  // install-log: +50/+97 for install_log_path with its install_log_filename
+  // validation seam and open_install_log_file (0o600 set in the create,
+  // existing rotation reused), plus their tests. Both halves remain under the
+  // 1000 default.
+  ["src-tauri/src/managed_agents/storage.rs", 876],
+  ["src-tauri/src/managed_agents/storage_tests.rs", 798],
   // config-bridge setup-payload env-boundary fix adds readiness wiring in
   // spawn_agent_child; load-bearing security fix, queued to split.
   ["src-tauri/src/managed_agents/config_bridge/reader.rs", 1016],
@@ -649,7 +653,10 @@ const overrides = new Map([
   // split. The entries above describe the file's history, not its current shape.
   // +27: codex-acp minimum-version gate — test_plan_adapter_install_updates_older_
   // 1x_codex_binary pins that a 1.x adapter below the floor still plans a reinstall.
-  ["src-tauri/src/commands/agent_discovery.rs", 1835],
+  // +6: install log — the install reporter is constructed at the command
+  // boundary and threaded through every step path, and the early-return failure
+  // shape moved into the failed_install helper so no return can omit log_path.
+  ["src-tauri/src/commands/agent_discovery.rs", 1841],
   // draft-persistence predicate: submit-time `loadDraft` check + inline comment
   // + deps-array entry in submitMessage closes the never-persisted-boundary
   // defect (Thufir Pass-3 finding). Load-bearing correctness fix; queued to
